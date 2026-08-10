@@ -3,7 +3,7 @@
 summary + keep-private/public/archive recommendation. Cached on disk."""
 import difflib, json, os, re, subprocess, time, urllib.request
 
-WORK = "/home/raas/work"
+WORK = os.environ.get("PC_WORK", os.getcwd())
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(BASE_DIR, "analyze_cache.json")
 REPOS_CACHE = os.path.join(BASE_DIR, "user_repos_cache.json")
@@ -143,10 +143,7 @@ def load_user_repos():
     """User's own GitHub repos: full_name / description. Cached 6h."""
     if os.path.exists(REPOS_CACHE) and time.time() - os.path.getmtime(REPOS_CACHE) < 6 * 3600:
         return json.load(open(REPOS_CACHE))
-    token = ""
-    tfile = os.path.join(BASE_DIR, ".gh_token")
-    if os.path.exists(tfile):
-        token = open(tfile).read().strip()
+    token = os.environ.get("GITHUB_TOKEN", "")
     if not token:
         return []  # offline mode: no dupe detection
     req = urllib.request.Request(

@@ -66,6 +66,7 @@ Environment:
 |---|---|---|
 | `PC_WORK` | cwd | workspace root to scan |
 | `PC_OUT` | `<work>/audit` | where `projects.json` / `decisions.json` live |
+| `PC_GITHUB_LOGIN` | — | your GitHub login (used to mark repos as yours) |
 | `GITHUB_TOKEN` | — | GitHub API token (read-only checks) |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | local model endpoint for digests |
 
@@ -156,6 +157,7 @@ python3 project-cleaner/analyze.py
 |---|---|---|
 | `PC_WORK` | پوشه‌ی فعلی | ریشه‌ی اسکن |
 | `PC_OUT` | `<work>/audit` | محل `projects.json` / `decisions.json` |
+| `PC_GITHUB_LOGIN` | — | یوزرنیم گیت‌هاب خودت (برای علامت‌زدن پروژه‌های خودی) |
 | `GITHUB_TOKEN` | — | توکن گیت‌هاب (فقط خواندن) |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | مدل محلی برای خلاصه‌ها |
 

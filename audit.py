@@ -102,13 +102,13 @@ for rel in list_repos():
 for r in repos:
     gh = r.get("gh")
     if gh:
-        r["is_mine"] = gh["owner"] in ("raaaas", "raas")
+        r["is_mine"] = gh["owner"] == os.environ.get("PC_GITHUB_LOGIN", "")
         r["visibility"] = "private" if gh["private"] else "public"
     else:
         r["is_mine"] = None
         r["visibility"] = None
 
 repos.sort(key=lambda r: -r["total"])
-json.dump({"login": "raaaas", "repos": repos, "missing_sizes": missing_sizes},
+json.dump({"login": os.environ.get("PC_GITHUB_LOGIN", ""), "repos": repos, "missing_sizes": missing_sizes},
           open(OUT, "w"), indent=1, ensure_ascii=False)
 print(f"\nWrote {OUT}: {len(repos)} repos, {missing_sizes} missing sizes")

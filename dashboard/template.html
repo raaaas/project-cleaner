@@ -70,7 +70,7 @@ input.note{background:#0d0f14;border:1px solid var(--line);color:var(--txt);bord
 <body>
 <div class="wrap">
   <h1>~/work Project Audit</h1>
-  <div class="sub">All git repos under <span class="mono">/home/raas/work</span> — pick an action per project, then <b>Save decisions</b>.</div>
+  <div class="sub">All git repos under <span class="mono">$(WORK_LABEL)</span> — pick an action per project, then <b>Save decisions</b>.</div>
   <div class="stats" id="stats"></div>
   <input class="search" id="q" placeholder="Search project / owner / zone…">
   <div class="filters" id="filters"></div>
@@ -135,7 +135,7 @@ const ACTIONS = [
   ['cleanup','Cleanup (node_modules etc.)'],
   ['delete_local','DELETE locally'],
 ];
-const MY_OWNERS = ['raaaas','raas'];
+const MY_OWNERS = (window.DEMO_OWNERS) || (window.PC_OWNERS) || [];
 let filter='all', sortKey='total', sortDir=-1, q='';
 const actions = {}; const notes = {};
 PROJECTS.forEach(p=>{actions[p.path]='keep';notes[p.path]='';});
