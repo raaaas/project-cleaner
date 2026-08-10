@@ -1,0 +1,26 @@
+# --- real audit data — never commit ---
+audit/
+*.json.old
+decisions.json
+projects.json
+analyze_cache.json
+sizes.tsv
+screenshot.png
+screenshot-modal.png
+.gh_token
+
+# --- python ---
+__pycache__/
+*.pyc
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# --- generated boards (contain real or mock data — rebuild locally) ---
+index.html
+
+# --- local demo output ---
+demo.html

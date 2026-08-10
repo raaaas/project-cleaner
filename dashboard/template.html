@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>~/work Project Audit</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--txt:#e6e9ef;--dim:#8b93a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff;--pub:#3fb950;--priv:#d29922}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:12px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:17px}
+.stat span{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--dim);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;user-select:none}
+.chip.on{color:#fff;border-color:var(--info);background:#1f2a3d}
+.search{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:6px 12px;border-radius:8px;width:100%;margin-bottom:12px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #1e222c;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover{background:#1b1f29}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.path{font-weight:600}
+.path .zone{color:var(--dim);font-weight:400}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-mine-pub{background:#12331d;color:var(--pub);border:1px solid #1d4d2b}
+.b-mine-priv{background:#33290f;color:var(--priv);border:1px solid #4d3d1d}
+.b-other{background:#241b31;color:#c9a5ff;border:1px solid #3d2b52}
+.b-none{background:#1c2029;color:var(--dim);border:1px solid var(--line)}
+.b-gone{background:#331515;color:var(--bad);border:1px solid #4d1d1d}
+.b-local{background:#102a33;color:#56d4dd;border:1px solid #1d4a55}
+.b-err{background:#331515;color:var(--bad);border:1px solid #4d1d1d}
+select{background:#0d0f14;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px}
+input.note{background:#0d0f14;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 6px;font-size:12px;width:140px}
+.sbar{height:6px;border-radius:3px;background:#262b36;overflow:hidden;min-width:60px}
+.sbar i{display:block;height:100%;background:linear-gradient(90deg,#58a6ff,#3fb950)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.btn{background:#1f6feb;border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{background:#388bfd}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:500;font-size:13px}
+.btn.danger{background:#8b1a1a}
+#status{color:var(--dim);font-size:13px}
+.toast{position:fixed;bottom:16px;right:16px;background:#1f6feb;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:13px;box-shadow:0 4px 20px #0008}
+.toast.err{background:#8b1a1a}.toast.ok{background:#1a5e2d}
+.rowsel{background:#101d2e !important}
+.sum{font-size:12px;color:var(--dim);margin:8px 0}
+.ai{background:#1b2637;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px;padding:3px 7px}
+.ai:hover{background:#24334c;border-color:var(--info)}
+.modal{display:none;position:fixed;inset:0;background:#000a;backdrop-filter:blur(3px);align-items:center;justify-content:center;z-index:50;padding:16px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.mpath{font-size:15px;font-weight:700}
+.msub{color:var(--dim);font-size:12px;margin-top:3px}
+.mclose{background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer}
+.mbody{padding:16px 18px;overflow-y:auto;color:var(--txt);font-size:14px;line-height:1.7}
+.mtags{margin-top:4px;color:var(--dim);font-size:13px}
+.sumTxt{background:#0d0f14;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+.dupe{background:#33290f;border:1px solid #4d3d1d;color:#e3b341;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.6}
+.mfoot{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.spin{color:var(--dim);text-align:center;padding:30px 10px}
+.err{color:var(--bad);padding:20px;text-align:center}
+@media(max-width:700px){td:nth-child(3),th:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>~/work Project Audit</h1>
+  <div class="sub">All git repos under <span class="mono">/home/raas/work</span> — pick an action per project, then <b>Save decisions</b>.</div>
+  <div class="stats" id="stats"></div>
+  <input class="search" id="q" placeholder="Search project / owner / zone…">
+  <div class="filters" id="filters"></div>
+  <div class="sum" id="sumrow"></div>
+  <table id="tbl">
+    <thead><tr>
+      <th data-k="path">Project</th>
+      <th></th>
+      <th data-k="total">Size</th>
+      <th data-k="git_size">.git</th>
+      <th data-k="hidden_other">Hidden</th>
+      <th data-k="gh_status">GitHub</th>
+      <th data-k="owner">Owner</th>
+      <th data-k="pushed_at">Last push</th>
+      <th>Action</th>
+      <th>Note</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="toolbar">
+    <button class="btn" onclick="save()">💾 Save decisions</button>
+    <button class="btn ghost" onclick="resetAll()">Reset</button>
+    <button class="btn ghost" onclick="copyJson()">📋 Copy JSON</button>
+    <span id="status"></span>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mcard">
+    <div class="mhead">
+      <div>
+        <div class="mpath mono" id="mpath"></div>
+        <div class="msub" id="msub"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody" id="mbody"><div class="spin">…</div></div>
+    <div class="mfoot" id="mfoot"></div>
+  </div>
+</div>
+
+<script>
+const PROJECTS = __DATA__;
+const FMT = b => b==null?'–':(b>=1073741824?(b/1073741824).toFixed(1)+'G':b>=1048576?(b/1048576).toFixed(0)+'M':b>=1024?(b/1024).toFixed(0)+'K':b+'B');
+const STATUS_LABEL = {
+  'github_mine_pub':  ['Own · public', 'b-mine-pub'],
+  'github_mine_priv': ['Own · private','b-mine-priv'],
+  'github_other':     ["Other's",       'b-other'],
+  'no_remote':        ['No GitHub',     'b-none'],
+  'github_gone':      ['Gone / renamed','b-gone'],
+  'other_remote':     ['Non-GitHub rem','b-local'],
+};
+const ACTIONS = [
+  ['keep','Keep as-is'],
+  ['push_private','Push → new PRIVATE repo'],
+  ['push_public','Push → new PUBLIC repo'],
+  ['make_private','Set existing → PRIVATE'],
+  ['make_public','Set existing → PUBLIC'],
+  ['archive','Archive (move to ~/work/archive)'],
+  ['drop_git','Delete only .git'],
+  ['cleanup','Cleanup (node_modules etc.)'],
+  ['delete_local','DELETE locally'],
+];
+const MY_OWNERS = ['raaaas','raas'];
+let filter='all', sortKey='total', sortDir=-1, q='';
+const actions = {}; const notes = {};
+PROJECTS.forEach(p=>{actions[p.path]='keep';notes[p.path]='';});
+
+function statusOf(p){
+  if(p.gh_status==='github'){
+    const mine = MY_OWNERS.includes(p.gh.owner);
+    if(mine) return p.gh.private?'github_mine_priv':'github_mine_pub';
+    return 'github_other';
+  }
+  return p.gh_status;
+}
+function rowMatches(p){
+  const st = statusOf(p);
+  if(q && !(p.path+q+' '+p.zone+' '+(p.gh?p.gh.owner:'')+(p.gh?p.gh.full_name:'')).toLowerCase().includes(q)) return false;
+  switch(filter){
+    case 'all': return true;
+    case 'mine': return st.startsWith('github_mine');
+    case 'no_gh': return st==='no_remote'||st==='github_gone';
+    case 'other': return st==='github_other';
+    case 'big': return p.total>262144000; // >250MB
+  }
+  return true;
+}
+function render(){
+  const rows = PROJECTS.filter(rowMatches).sort((a,b)=>(a[sortKey]??0)-(b[sortKey]??0)*0||sortDir*((a[sortKey]??0)-(b[sortKey]??0)));
+  const tb=document.getElementById('rows'); tb.innerHTML='';
+  const maxTotal=Math.max(...PROJECTS.map(p=>p.total));
+  rows.forEach(p=>{
+    const st=statusOf(p); const [label,cls]=STATUS_LABEL[st]||[st,'b-err'];
+    const mineOwned = st.startsWith('github_mine');
+    const opts = ACTIONS.filter(a=>{
+      if(a[0]==='make_private') return mineOwned && !p.gh.private;
+      if(a[0]==='make_public') return mineOwned && p.gh.private;
+      if(p.gh_status==='github' && st!=='github_gone' && !(a[0]==='push_private'||a[0]==='push_public')) return true;
+      return !(st.startsWith('github_') && a[0].startsWith('push_'));
+    }).map(a=>`<option value="${a[0]}" ${actions[p.path]===a[0]?'selected':''}>${a[1]}</option>`).join('');
+    const owner = p.gh?p.gh.owner:'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td class="path mono"><span class="zone">${p.zone}/</span>${p.path.split('/').slice(1).join('/')}</td>
+      <td><button class="ai" data-path="${p.path}" title="AI summary + suggestion">🤖</button></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><span class="mono">${FMT(p.total)}</span><span class="sbar"><i style="width:${(p.total/maxTotal*100).toFixed(1)}%"></i></span></div></td>
+      <td class="mono">${FMT(p.git_size)}</td>
+      <td class="mono">${FMT(p.hidden_other)}</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td class="mono">${owner}</td>
+      <td class="mono" style="color:var(--dim)">${p.gh?(p.gh.pushed_at||'–').slice(0,10):'–'}</td>
+      <td><select data-path="${p.path}">${opts}</select></td>
+      <td><input class="note" data-path="${p.path}" placeholder="note…" value="${notes[p.path]||''}"></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('sumrow').textContent = `${rows.length} of ${PROJECTS.length} shown · total ${FMT(rows.reduce((a,p)=>a+p.total,0))}`;
+}
+function stats(){
+  const el=document.getElementById('stats'); el.innerHTML='';
+  const n=PROJECTS.length, tot=PROJECTS.reduce((a,p)=>a+p.total,0);
+  const mine=PROJECTS.filter(p=>statusOf(p).startsWith('github_mine'));
+  const pub=mine.filter(p=>!p.gh.private), priv=mine.filter(p=>p.gh.private);
+  const no=PROJECTS.filter(p=>statusOf(p)==='no_remote'||statusOf(p)==='github_gone');
+  const other=PROJECTS.filter(p=>statusOf(p)==='github_other');
+  [[n,'repos'],[FMT(tot),'total size'],[mine.length,'own on GitHub'],[pub.length,'own public'],[priv.length,'own private'],[no.length,'no GitHub'],[other.length,"other's"]].forEach(([v,l])=>{
+    const d=document.createElement('div');d.className='stat';d.innerHTML=`<b>${v}</b><span>${l}</span>`;el.appendChild(d);
+  });
+}
+function filters(){
+  const el=document.getElementById('filters'); el.innerHTML='';
+  const defs=[['all','All'],['mine','My repos'],['no_gh','No GitHub'],['other',"Other's repos"],['big','Heavy >250MB']];
+  defs.forEach(([k,l])=>{const c=document.createElement('span');c.className='chip'+(filter===k?' on':'');c.textContent=l;c.onclick=()=>{filter=k;filters();render();};el.appendChild(c);});
+}
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render();});
+document.getElementById('tbl').addEventListener('change',e=>{
+  if(e.target.tagName==='SELECT'){actions[e.target.dataset.path]=e.target.value;
+    const tr=e.target.closest('tr');tr.classList.add('rowsel');setTimeout(()=>tr.classList.remove('rowsel'),800);}
+  else if(e.target.classList.contains('note')) notes[e.target.dataset.path]=e.target.value;
+});
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{
+  const k=th.dataset.k; if(sortKey===k)sortDir*=-1; else{sortKey=k;sortDir=k==='path'?1:-1;} render();
+});
+function payload(){
+  return PROJECTS.map(p=>({path:p.path, action:actions[p.path], note:notes[p.path]||''})).filter(x=>x.action!=='keep'||x.note);
+}
+function toast(msg,cls){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+(cls||'');t.style.display='block';setTimeout(()=>t.style.display='none',3500);}
+async function save(){
+  const data=payload();
+  if(!data.length) return toast('No changes selected','err');
+  try{
+    const r=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions:data},null,2)});
+    if(!r.ok) throw new Error(r.status);
+    toast(`Saved ${data.length} decisions → decisions.json`,'ok');
+  }catch(e){ toast('Server unreachable — use "Copy JSON" and paste it here','err'); }
+}
+async function copyJson(){
+  const data=payload(); if(!data.length) return toast('Nothing selected','err');
+  try{ await navigator.clipboard.writeText(JSON.stringify(data,null,1)); toast('JSON copied','ok'); }
+  catch(e){ prompt('Copy this JSON and paste it in chat:', JSON.stringify(data,null,1)); }
+}
+function resetAll(){PROJECTS.forEach(p=>{actions[p.path]='keep';notes[p.path]='';});render();toast('All reset','ok');}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function closeModal(){document.getElementById('modal').style.display='none';}
+let analyzing=false;
+function openAnalysis(path, refresh){
+  if(analyzing) return;
+  const p=PROJECTS.find(x=>x.path===path); if(!p) return;
+  document.getElementById('mpath').textContent=p.path;
+  document.getElementById('msub').textContent=FMT(p.total)+(' · '+(p.zone||''));
+  document.getElementById('mbody').innerHTML='<div class="spin">⏳ Analyzing with local model (mai-ui:8b)… ~20s</div>';
+  document.getElementById('mfoot').innerHTML='';
+  document.getElementById('modal').style.display='flex';
+  analyzing=true;
+  fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,refresh:!!refresh})})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(d=>showAnalysis(p,d))
+    .catch(e=>{document.getElementById('mbody').innerHTML='<div class="err">⚠️ '+esc(e.message)+'<br>Server / ollama unreachable?</div>';})
+    .finally(()=>analyzing=false);
+}
+function applyTo(verdict){
+  const path=document.getElementById('mpath').textContent;
+  const p=PROJECTS.find(x=>x.path===path); if(!p) return;
+  const isMine=p.gh&&p.is_mine;
+  let act='keep';
+  if(verdict==='public'){
+    if(p.gh_status==='no_remote'||p.gh_status==='github_gone'||p.gh_status==='other_remote') act='push_public';
+    else if(isMine&&p.gh.private) act='make_public';
+    else if(isMine) act='keep';
+    else act='push_public';
+  }else{
+    if(p.gh_status==='no_remote'||p.gh_status==='github_gone'||p.gh_status==='other_remote') act='push_private';
+    else if(isMine&&!p.gh.private) act='make_private';
+    else act='keep';
+  }
+  actions[path]=act;
+  render();
+  const tr=[...document.querySelectorAll('#rows tr')].find(t=>t.querySelector('.path')?.textContent.includes(path.split('/').slice(1).join('/')));
+  if(tr){tr.classList.add('rowsel');setTimeout(()=>tr.classList.remove('rowsel'),1200);}
+  toast('Applied: '+act+' — now hit Save','ok');
+  closeModal();
+}
+function showAnalysis(p,d){
+  const v=d.verdict||'خصوصی';
+  const [cls,label]=v==='پابلیک'?['b-mine-pub','PUBLIC — give it to the world']:v==='آرشیو'?['b-gone','ARCHIVE / clean up']:['b-mine-priv','PRIVATE — keep for yourself'];
+  const dupe = d.dupe ? `<div class="dupe">⚠️ <b>شاید تکراریه:</b> <span class="mono">${esc(d.dupe.full_name)}</span>${d.dupe.description?' — '+esc(d.dupe.description):''}<br><small>ریپوی خودت توی گیت‌هاب — احتمالاً همین پروژه‌ست یا نسخه‌ای از اونه (match ${d.dupe.score})</small></div>` : '';
+  document.getElementById('mbody').innerHTML=`
+    ${dupe}
+    <div class="sumTxt" dir="rtl">${esc(d.summary)}</div>
+    <div style="margin-bottom:10px"><span class="badge ${cls}" style="font-size:12px">Model verdict: ${v}</span></div>
+    <div class="mtags">Reason</div>
+    <div class="sumTxt" dir="rtl" style="margin-bottom:4px">${esc(d.reason)}</div>`;
+  document.getElementById('mfoot').innerHTML=`
+    <button class="btn" onclick="applyTo('public')">🌍 Apply: PUBLIC</button>
+    <button class="btn ghost" onclick="applyTo('private')">🔒 Apply: PRIVATE</button>
+    <button class="btn ghost" onclick="openAnalysis('${p.path}',true)">↻ Re-analyze</button>
+    <span id="status"></span>`;
+}
+stats();filters();render();
+document.getElementById('rows').addEventListener('click',e=>{
+  const b=e.target.closest('.ai'); if(b) openAnalysis(b.dataset.path);
+});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+</script>
+</body>
+</html>
